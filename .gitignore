@@ -1,0 +1,13 @@
+node_modules
+dist
+.env
+.DS_Store
+reference/
+ux-brief.md
+SPEC.md
+BUILD-LOG.md
+.kiro/
+ux-review-*.md
+# Working notes. Still tracked here; listed so `devvit publish` leaves them out of the source it sends to Reddit.
+docs/
+ux-brief-*.md

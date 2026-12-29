@@ -1,0 +1,200 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "modcrew-weekly-picks",
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "entry": "index.html",
+        "height": "tall"
+      }
+    }
+  },
+  "permissions": {
+    "reddit": {
+      "enable": true,
+      "scope": "moderator"
+    },
+    "redis": true,
+    "http": {
+      "enable": true,
+      "domains": [
+        "generativelanguage.googleapis.com"
+      ]
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Add to mod picks",
+        "description": "Add this post to the next mod picks post.",
+        "location": "post",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/pick"
+      },
+      {
+        "label": "Add to mod picks",
+        "description": "Add this comment to the next mod picks post.",
+        "location": "comment",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/pick"
+      },
+      {
+        "label": "Mod picks: this week",
+        "description": "See this week's picks and take any out before they post.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/week"
+      },
+      {
+        "label": "Mod picks: post now",
+        "description": "Post this week's picks now. You see a preview first.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/post-now"
+      }
+    ]
+  },
+  "forms": {
+    "pickForm": "/internal/form/pick-submit",
+    "editPickForm": "/internal/form/edit-submit",
+    "weekForm": "/internal/form/week-submit",
+    "postNowForm": "/internal/form/post-now-submit"
+  },
+  "scheduler": {
+    "tasks": {
+      "weekly": {
+        "endpoint": "/internal/scheduler/weekly",
+        "cron": "0 14 * * 1"
+      },
+      "retry": {
+        "endpoint": "/internal/scheduler/retry"
+      },
+      "refresh": {
+        "endpoint": "/internal/scheduler/refresh",
+        "cron": "20 9 * * *"
+      }
+    }
+  },
+  "triggers": {
+    "onPostDelete": "/internal/triggers/post-delete",
+    "onCommentDelete": "/internal/triggers/comment-delete"
+  },
+  "settings": {
+    "subreddit": {
+      "postMondays": {
+        "type": "boolean",
+        "label": "Post the picks on Mondays",
+        "defaultValue": true,
+        "helpText": "On: the picks post goes up every Monday at 14:00 UTC (9am ET, 10am in summer).\nOff: nothing goes out by itself. Mods can still pick, and picks wait until a mod uses Mod picks: post now or you turn this back on, up to 25 a post."
+      },
+      "pinSlot": {
+        "type": "select",
+        "label": "Where to pin the picks post",
+        "options": [
+          {
+            "label": "First spot",
+            "value": "first"
+          },
+          {
+            "label": "Second spot (default)",
+            "value": "second"
+          }
+        ],
+        "defaultValue": "second",
+        "helpText": "If the last picks post is still pinned, the new one takes its spot. Otherwise it takes the spot you choose here, and any post pinned there is unpinned."
+      },
+      "postTitle": {
+        "type": "string",
+        "label": "Post title",
+        "defaultValue": "Mod picks ({week})",
+        "helpText": "{week} becomes the date range, like Nov 30 to Dec 6.\nLeave {week} out and every week has the same title.",
+        "validationEndpoint": "/internal/settings/validate-title"
+      },
+      "intro": {
+        "type": "string",
+        "label": "Opening line",
+        "defaultValue": "Posts and comments the mod team liked last week.",
+        "helpText": "One line above the list. Leave blank for none."
+      },
+      "reminders": {
+        "type": "string",
+        "label": "Reminders shown at the bottom of the post",
+        "defaultValue": "",
+        "helpText": "Everyone who reads the post sees these under the picks. No one is messaged.\nSeparate with a semicolon: Free-for-all is Fridays; Contest closes Dec 15\nLeave blank for none."
+      },
+      "creditAuthors": {
+        "type": "boolean",
+        "label": "Name each pick's author as u/name",
+        "defaultValue": false,
+        "helpText": "On: each author gets a Reddit notification that their post or comment was picked.\nOff: names show without u/, so the post itself notifies no one."
+      },
+      "pickerNames": {
+        "type": "select",
+        "label": "Show members who picked each item",
+        "options": [
+          {
+            "label": "Each mod chooses, hidden unless they show it (default)",
+            "value": "choose-hidden"
+          },
+          {
+            "label": "Each mod chooses, shown unless they hide it",
+            "value": "choose-shown"
+          },
+          {
+            "label": "Never show who picked",
+            "value": "never"
+          }
+        ],
+        "defaultValue": "choose-hidden",
+        "helpText": "Hidden means hidden from members. Other mods still see who picked. Names show on the cards and in the post's text version without u/, so no one is notified. Each mod sets it per pick with \"Show my name on this pick\". A change shows the next time a post goes up or is updated."
+      },
+      "pickComments": {
+        "type": "boolean",
+        "label": "Comment on each picked post and comment",
+        "defaultValue": true,
+        "helpText": "After the weekly post goes up, the app leaves one mod comment on each pick that links to it. Reddit notifies each author of that comment. Taking a pick out deletes its comment."
+      },
+      "aiSummaries": {
+        "type": "boolean",
+        "label": "Write a summary for picks without a mod note",
+        "defaultValue": true,
+        "helpText": "Needs your team's own Gemini key below. Each line is marked AI summary, and a mod's note always replaces it. Off, or no key: those picks show their title only."
+      },
+      "geminiKey": {
+        "type": "string",
+        "label": "Your own Gemini API key (optional)",
+        "defaultValue": "",
+        "helpText": "Use a paid-tier key. Reddit's rules forbid sending Reddit content where it can train AI, and Google's free tier does. Leave blank for no summaries.\nEvery mod on this subreddit can see this key. Use one made for this app only.",
+        "validationEndpoint": "/internal/settings/validate-key"
+      },
+      "geminiModel": {
+        "type": "select",
+        "label": "AI model",
+        "options": [
+          {
+            "label": "Gemini 4 Hydrogen (default)",
+            "value": "gemini-4-hydrogen"
+          },
+          {
+            "label": "Gemini 3.8 Flash",
+            "value": "gemini-3.8-flash"
+          }
+        ],
+        "defaultValue": "gemini-4-hydrogen",
+        "helpText": "Used with your key. After changing the model, save the key again so it gets checked against the new model."
+      }
+    }
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch"
+  },
+  "dev": {
+    "subreddit": "modcrew_weekly_pi_dev"
+  }
+}
